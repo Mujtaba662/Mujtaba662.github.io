@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mujtaba Shakeel</title>
+<meta name="description" content="Mujtaba Shakeel: applied math and biology at Brooklyn College. Actuarial, quant, and software projects.">
+<meta name="theme-color" content="#0b2825">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#e9f2ec; --muted:#9fb9ae; --faint:#6f8f83; --line:rgba(220,255,240,.10);
+    --card:rgba(6,24,21,.58); --accent:#f2a65a; --koi:#e6553a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b2825;overflow:hidden}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+  canvas#pond{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair;image-rendering:pixelated}
+
+  .card{
+    position:fixed;left:clamp(16px,4vw,48px);top:clamp(16px,6vh,56px);
+    width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;
+    padding:26px 26px 20px;border-radius:16px;
+    background:var(--card);border:1px solid var(--line);
+    backdrop-filter:blur(8px) saturate(120%);-webkit-backdrop-filter:blur(8px) saturate(120%);
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  .card.hidden{opacity:0;transform:translateY(-8px);pointer-events:none}
+  .card::-webkit-scrollbar{width:0}
+  h1{font-size:22px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+  .tag{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 18px}
+  .tag b{color:var(--ink);font-weight:500}
+  h2{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:18px 0 8px}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:9px 0;border-top:1px solid var(--line)}
+  li:first-child{border-top:none;padding-top:2px}
+  a{color:inherit;text-decoration:none}
+  .proj{display:block}
+  .proj .t{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+  .proj .t .arr{color:var(--faint);font-size:12px;transition:transform .2s, color .2s}
+  .proj:hover .t .arr{transform:translate(2px,-2px);color:var(--accent)}
+  .proj .d{font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+  .proj .k{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);margin-top:4px}
+  .now{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+  .now span{color:var(--ink)}
+  .links{display:flex;gap:16px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:13px}
+  .links a{color:var(--muted);border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+  .links a:hover{color:var(--ink);border-color:var(--accent)}
+
+  .hint{
+    position:fixed;right:18px;bottom:16px;font-family:"JetBrains Mono",monospace;font-size:11px;
+    color:rgba(220,255,240,.45);letter-spacing:.04em;user-select:none;pointer-events:none;text-align:right;line-height:1.7
+  }
+  .toggle{
+    position:fixed;right:16px;top:16px;font-family:"JetBrains Mono",monospace;font-size:11px;
+    color:rgba(220,255,240,.7);background:rgba(6,24,21,.5);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)
+  }
+  .toggle:hover{color:#fff}
+  .tip{
+    position:fixed;pointer-events:none;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;
+    background:rgba(6,24,21,.85);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--ink);
+    opacity:0;transform:translateY(4px);transition:opacity .2s, transform .2s;max-width:240px
+  }
+  .tip.on{opacity:1;transform:none}
+  .tip i{color:var(--muted);font-style:normal}
+
+  .cap{position:fixed;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;text-align:center;
+    color:rgba(220,255,240,.55);letter-spacing:.03em;pointer-events:none;user-select:none;transition:color .25s}
+  .cap.good{color:#f2c879}
+  .cap.bad{color:#f08a7a}
+  .cap a{pointer-events:auto;color:#f2c879;border-bottom:1px solid rgba(242,200,121,.5)}
+  .now a{color:var(--ink);border-bottom:1px solid var(--line);transition:border-color .2s}
+  .now a:hover{border-color:var(--accent)}
+  .elo{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);white-space:nowrap}
+
+  .tabs{display:flex;gap:4px;margin:0 0 16px;padding:3px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:10px}
+  .tabs a{flex:1;text-align:center;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;padding:6px 0;border-radius:7px;color:var(--muted);transition:background .2s,color .2s}
+  .tabs a:hover{color:var(--ink)}
+  .tabs a.on{background:rgba(220,255,240,.09);color:var(--ink)}
+  .view{display:none}
+  .view.on{display:block;animation:fadein .3s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .rx{padding:8px 0;border-top:1px solid var(--line)}
+  .rx:first-of-type{border-top:none;padding-top:0}
+  .rx .t{font-size:14px;font-weight:500;display:flex;justify-content:space-between;gap:10px}
+  .rx .t span{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);font-weight:400;white-space:nowrap;padding-top:2px}
+  .rx .d{font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+  .rx .d i{font-style:italic}
+  .skills{font-size:13px;color:var(--muted);line-height:1.65}
+  .skills b{color:var(--ink);font-weight:500}
+  .btn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:500;
+    background:var(--accent);color:#1b1206;border:0;cursor:pointer;font-family:inherit;transition:filter .2s,transform .2s}
+  .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .contact-lead{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+  .mail{display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.16)}
+  .mail a{font-family:"JetBrains Mono",monospace;font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis}
+  .mail button{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
+  .mail button:hover{color:var(--ink)}
+  .elsewhere{margin-top:6px}
+  .elsewhere a{display:flex;justify-content:space-between;padding:10px 2px;border-top:1px solid var(--line);font-size:14px}
+  .elsewhere a:first-child{border-top:none}
+  .elsewhere a span{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--faint);transition:color .2s}
+  .elsewhere a:hover span{color:var(--accent)}
+
+  @media (max-width:640px){
+    .card{top:auto;bottom:12px;left:12px;width:calc(100vw - 24px);max-height:62vh;padding:20px}
+    .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="pond" aria-hidden="true"></canvas>
+
+<main class="card" id="card">
+  <h1>Mujtaba Shakeel</h1>
+  <p class="tag">Applied math + biology at <b>Brooklyn College</b>. I build actuarial, quant, and software projects, and I study fish in a neuroscience lab.</p>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#about" data-v="about" class="on">about</a>
+    <a href="#resume" data-v="resume">résumé</a>
+    <a href="#contact" data-v="contact">contact</a>
+  </nav>
+
+  <section class="view on" id="v-about">
+  <h2>Projects</h2>
+  <ul>
+    <li><a class="proj" href="https://github.com/Mujtaba662/tda-crashes">
+      <div class="t">Can topology see market crashes coming? <span class="arr">↗</span></div>
+      <div class="d">Replicated a persistent homology crash signal on 34 years of index data. It caught 2000 and 2008 but missed every crash since.</div>
+      <div class="k">python · ripser · plotly</div>
+    </a></li>
+    <li><a class="proj" href="https://github.com/Mujtaba662">
+      <div class="t">Auto insurance pricing engine <span class="arr">↗</span></div>
+      <div class="d">GLM pricing on 678K French motor policies. Beat the baseline on a 20% holdout (Gini 0.315 vs 0.278).</div>
+      <div class="k">python · glm · actuarial</div>
+    </a></li>
+    <li><a class="proj" href="https://github.com/Mujtaba662">
+      <div class="t">Black-Scholes pricing engine <span class="arr">↗</span></div>
+      <div class="d">Options pricing engine written in C++.</div>
+      <div class="k">c++ · quant</div>
+    </a></li>
+    <li><a class="proj" href="https://github.com/Mujtaba662">
+      <div class="t">Symptom checker <span class="arr">↗</span></div>
+      <div class="d">Streamlit app built on the Anthropic API.</div>
+      <div class="k">python · streamlit · llm</div>
+    </a></li>
+  </ul>
+
+  <h2>Now</h2>
+  <p class="now"><span>Forlano Lab</span>: qPCR work on dopamine receptors in toadfish.<br>
+  <span>Exam FM</span> in December, Exam P in February.<br>
+  Graduating <span>May 2027</span>.</p>
+
+  <h2>Off the clock</h2>
+  <p class="now">Chess as <a href="https://www.chess.com/member/vertica1l">vertica1l</a> <span class="elo" id="elo">rapid 842 · peak 1019</span><br>
+  There's a mate in 1 sunk in the pond. Solve it and the koi get fed.</p>
+
+  <div class="links">
+    <a href="https://github.com/Mujtaba662">GitHub</a>
+    <a href="https://www.linkedin.com/in/mujtaba-shakeel">LinkedIn</a>
+    <a href="https://www.chess.com/member/vertica1l">Chess.com</a>
+  </div>
+  </section>
+
+  <section class="view" id="v-resume">
+    <h2>Education</h2>
+    <div class="rx"><div class="t">Brooklyn College, CUNY <span>May 2027</span></div>
+      <div class="d">B.S. Applied Mathematics &amp; Biology · Dean's List, Spring 2026 – present</div></div>
+
+    <h2>Research</h2>
+    <div class="rx"><div class="t">Forlano Lab · Research Intern <span>Jan 2026 – now</span></div>
+      <div class="d">Validating qPCR primers for oyster toadfish (<i>Opsanus tau</i>) to study how human-made noise changes dopamine receptor expression in the auditory system. R analysis of primer efficiency and dilution curves. First-author poster at Science Day 2026.</div></div>
+
+    <h2>Projects</h2>
+    <div class="rx"><div class="t">TDA of market crashes <span>2026</span></div>
+      <div class="d">Persistent homology on 34 years of index returns. Flagged 2000 and 2008 at 2.8x and 6.0x baseline, missed every sudden shock since. R² vs volatility = 0.15.</div></div>
+    <div class="rx"><div class="t">Patient medical records system <span>2026</span></div>
+      <div class="d">Full-stack patient portal in Python + MongoDB with secure provider messaging and an AI layer that explains diagnoses in plain language.</div></div>
+    <div class="rx"><div class="t">Auto insurance pricing engine <span>2026</span></div>
+      <div class="d">GLMs on 678K policies, 3x memory reduction by aggregating 542K rows into 153K groups, Gini 0.315 vs 0.278 baseline.</div></div>
+    <div class="rx"><div class="t">qPCR analysis pipeline <span>2026</span></div>
+      <div class="d">R pipeline that cleans, normalizes, and plots raw qPCR output.</div></div>
+
+    <h2>Skills</h2>
+    <p class="skills"><b>Languages</b> Python, Java, C++, R<br>
+    <b>Tools</b> Git, pandas, NumPy, statsmodels, scikit-learn, Plotly, ripser, MongoDB<br>
+    <b>Lab</b> qPCR, PCR, gel electrophoresis, 16S rRNA amplicon sequencing</p>
+
+    <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Download résumé (PDF) ↓</a>
+  </section>
+
+  <section class="view" id="v-contact">
+    <h2>Contact</h2>
+    <p class="contact-lead">Looking for <b style="color:var(--ink);font-weight:500">2027 actuarial internships</b> and new-grad software or quant roles. Email is the fastest way to reach me.</p>
+    <div class="mail">
+      <a href="mailto:mujtabashakeel662@gmail.com" id="mailaddr">mujtabashakeel662@gmail.com</a>
+      <button type="button" id="copyMail">copy</button>
+    </div>
+    <h2>Elsewhere</h2>
+    <div class="elsewhere">
+      <a href="https://www.linkedin.com/in/mujtaba-shakeel">LinkedIn <span>/in/mujtaba-shakeel ↗</span></a>
+      <a href="https://github.com/Mujtaba662">GitHub <span>Mujtaba662 ↗</span></a>
+      <a href="https://www.chess.com/member/vertica1l">Chess.com <span>vertica1l ↗</span></a>
+    </div>
+    <p class="now" style="margin-top:14px">Based in Brooklyn, NY.</p>
+  </section>
+</main>
+
+<button class="toggle" id="toggle" type="button">hide card</button>
+<div class="hint">click to feed · move fast to scare<br>solve the board · H hides the card</div>
+<div class="cap" id="cap"></div>
+<div class="tip" id="tip"><b>Oyster toadfish</b><br><i>Opsanus tau, the fish I study in the Forlano Lab. It hums to attract mates. This one is still looking for mate in 1.</i></div>
+
+<script>
+(() => {
+  // ---------- setup ----------
+  const screen = document.getElementById("pond"), sctx = screen.getContext("2d");
+  const buf = document.createElement("canvas"), ctx = buf.getContext("2d");
+  let S = 3, W = 0, H = 0;                      // pixel scale and low-res pond size
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const TAU = Math.PI * 2;
+
+  function resize(){
+    S = innerWidth < 700 ? 2 : 3;
+    screen.width = innerWidth; screen.height = innerHeight;
+    W = Math.ceil(innerWidth / S); H = Math.ceil(innerHeight / S);
+    buf.width = W; buf.height = H;
+    sctx.imageSmoothingEnabled = false;
+  }
+  resize();
+
+  // ---------- koi ----------
+  const VARIETIES = [
+    {base:"#f3eee6", patches:["#e2492f","#e2492f","#d8412a"]},               // kohaku
+    {base:"#f3eee6", patches:["#e2492f","#1c1b1d","#e2492f"]},               // sanke
+    {base:"#1d1c1f", patches:["#e2492f","#f3eee6","#e2492f"]},               // showa
+    {base:"#efa23c", patches:["#f6c66b","#e08a28"]},                         // ogon (gold)
+    {base:"#f3eee6", patches:["#2a2e3a","#3b4152"]},                         // shiro utsuri-ish
+    {base:"#e8662f", patches:["#f3eee6","#d4542a"]},                         // orange
+  ];
+  const N_SEG = 16;
+
+  function makeKoi(x, y){
+    const size = rand(0.85, 1.3), v = VARIETIES[Math.floor(Math.random() * VARIETIES.length)];
+    const h = rand(0, TAU), d = 1.75 * size;
+    const segs = []; for (let i = 0; i < N_SEG; i++) segs.push({x: x - Math.cos(h) * d * i, y: y - Math.sin(h) * d * i});
+    const patches = []; const np = 3 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < np; i++) patches.push({i: 1 + Math.floor(Math.random() * (N_SEG - 6)), off: rand(-0.55, 0.55), r: rand(1.3, 2.5) * size, c: v.patches[i % v.patches.length]});
+    return {segs, h, d, size, v, patches, speed: 0.3 * size, wt: 0, phase: rand(0, TAU), flee: 0, fin: rand(0, TAU)};
+  }
+  function bodyWidth(i, size){
+    const t = i / (N_SEG - 1);
+    const w = t < 0.22 ? lerp(2.7, 4.1, t / 0.22) : 4.1 * Math.pow(1 - (t - 0.22) / 0.78, 1.25) + 0.55;
+    return w * size;
+  }
+
+  let koi = [];
+  function populate(){
+    const n = Math.max(6, Math.min(14, Math.round(W * H / 9000)));
+    koi = []; for (let i = 0; i < n; i++) koi.push(makeKoi(rand(40, W - 40), rand(40, H - 40)));
+  }
+
+  // ---------- lotus pads ----------
+  let pads = [];
+  function makePads(){
+    pads = [];
+    const n = Math.max(5, Math.min(12, Math.round(W * H / 14000)));
+    for (let k = 0; k < n; k++){
+      const r = rand(9, 20);
+      // keep pads away from each other a bit
+      let x, y, tries = 0;
+      do { x = rand(r, W - r); y = rand(r, H - r); tries++; }
+      while (tries < 60 && (inBoard(x, y, r + 8) || pads.some(p => Math.hypot(p.x - x, p.y - y) < p.r + r + 6)));
+      pads.push({x, y, r, rot: rand(0, TAU), notch: rand(0.28, 0.42), flower: Math.random() < 0.3, ph: rand(0, TAU),
+                 vx: rand(-0.008, 0.008), vy: rand(-0.008, 0.008), tone: rand(-0.06, 0.06)});
+    }
+  }
+
+  // ---------- toadfish (sits on the bottom) ----------
+  const toad = {x: 0, y: 0, h: -2.6, tx: 0, ty: 0, wait: 0, segs: [], blot: []};
+  function placeToad(){
+    toad.x = toad.tx = board.x - 13; toad.y = toad.ty = board.y + BS * 0.55; toad.h = 0;
+    toad.segs = []; for (let i = 0; i < 8; i++) toad.segs.push({x: toad.x - i * 2.4, y: toad.y + i * 0.5});
+    toad.blot = []; for (let i = 0; i < 14; i++) toad.blot.push({i: Math.floor(rand(0, 7)), off: rand(-0.7, 0.7), r: rand(0.8, 1.8), dark: Math.random() < 0.6});
+    toad.wait = 300;
+  }
+
+  // ---------- sunken chessboard (mate-in-1 puzzles) ----------
+  const SQ = 10, BS = SQ * 8, FR = 3, FILES = "abcdefgh";
+  const PUZZLES = [
+    {fen: "6k1/R7/1R6/8/8/8/8/6K1", sol: ["b6b8"], san: "Rb8#"},
+    {fen: "6k1/5ppp/8/8/8/8/1r3PPP/4R1K1", sol: ["e1e8"], san: "Re8#"},
+    {fen: "7k/8/5K2/6Q1/8/8/8/8", sol: ["g5g7"], san: "Qg7#"},
+    {fen: "6rk/6pp/8/4N3/8/8/8/6K1", sol: ["e5f7"], san: "Nf7#"},
+    {fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR", sol: ["h5f7"], san: "Qxf7#"},
+  ];
+  const SPR = {
+    k: ["...##...", "..####..", "...##...", ".######.", ".######.", "..####..", ".######.", "########"],
+    q: ["#..##..#", "#..##..#", "##.##.##", ".######.", "..####..", "..####..", ".######.", "########"],
+    r: ["##.##.##", "########", ".######.", "..####..", "..####..", "..####..", ".######.", "########"],
+    b: ["...##...", "..###...", "..##.#..", "..####..", "...##...", "..####..", ".######.", "########"],
+    n: ["...###..", "..#####.", ".##.###.", "#######.", "##.####.", "...####.", "..#####.", ".######."],
+    p: ["........", "...##...", "..####..", "..####..", "...##...", "..####..", ".######.", ".######."],
+  };
+  const board = {x: 0, y: 0, idx: 0, pieces: [], sel: -1, hsq: -1, hover: false, state: "play",
+                 timer: 0, shake: 0, wrong: -1, wrongT: 0, target: -1, capT: 0};
+  const boardTex = document.createElement("canvas"), pieceTex = document.createElement("canvas");
+  const cap = document.getElementById("cap");
+  try { board.idx = (parseInt(localStorage.getItem("pondPuzzle"), 10) || 0) % PUZZLES.length; } catch (e) {}
+
+  function buildBoardTex(){
+    const n = BS + 2 * (FR + 1), g = boardTex.getContext("2d");
+    boardTex.width = boardTex.height = n;
+    g.fillStyle = "#15302a"; g.fillRect(0, 0, n, n);                 // outer edge
+    g.fillStyle = "#3d655a"; g.fillRect(1, 1, n - 2, n - 2);         // stone frame
+    g.fillStyle = "#4b776a"; g.fillRect(1, 1, n - 2, 1); g.fillRect(1, 1, 1, n - 2);
+    g.fillStyle = "#1b3a33"; g.fillRect(FR, FR, BS + 2, BS + 2);     // inner edge
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++){
+      g.fillStyle = (r + c) % 2 ? "#2c5e52" : "#5a9483";
+      g.fillRect(FR + 1 + c * SQ, FR + 1 + r * SQ, SQ, SQ);
+    }
+    // wear and moss
+    for (let i = 0; i < 90; i++){ g.fillStyle = "rgba(10,30,26,.22)"; g.fillRect(FR + 1 + Math.floor(rand(0, BS)), FR + 1 + Math.floor(rand(0, BS)), 1, 1); }
+    for (let i = 0; i < 46; i++){
+      const side = Math.floor(rand(0, 4)), a = Math.floor(rand(1, n - 2)), b = Math.floor(rand(1, FR));
+      g.fillStyle = i % 3 ? "#3f7f4a" : "#2f6a3d";
+      g.fillRect(side === 0 ? a : side === 1 ? a : side === 2 ? b : n - 1 - b, side === 0 ? b : side === 1 ? n - 1 - b : a, rand(0, 1) < 0.4 ? 2 : 1, 1);
+    }
+  }
+  function renderPieces(){
+    const g = pieceTex.getContext("2d");
+    pieceTex.width = pieceTex.height = BS + 2;
+    for (let i = 0; i < 64; i++){
+      const p = board.pieces[i]; if (!p) continue;
+      const spr = SPR[p.toLowerCase()], white = p !== p.toLowerCase(), px = (i % 8) * SQ + 1, py = Math.floor(i / 8) * SQ + 1;
+      for (let pass = 0; pass < 2; pass++){
+        g.fillStyle = pass === 0 ? "rgba(0,0,0,.4)" : white ? "#f4eedd" : "#131217";
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++)
+          if (spr[r][c] === "#") g.fillRect(px + c + (pass === 0 ? 1 : 0), py + r + (pass === 0 ? 1 : 0), 1, 1);
+      }
+      if (!white){                                                   // rim light so black reads on dark squares
+        g.fillStyle = "rgba(150,190,180,.55)";
+        for (let c = 0; c < 8; c++){ const r = spr.findIndex(row => row[c] === "#"); if (r >= 0 && r < 7) g.fillRect(px + c, py + r, 1, 1); }
+      }
+    }
+  }
+  function loadPuzzle(i){
+    board.idx = i; board.pieces = new Array(64).fill(null);
+    let sq = 0;
+    for (const ch of PUZZLES[i].fen){ if (ch === "/") continue; if (ch >= "1" && ch <= "8") sq += +ch; else board.pieces[sq++] = ch; }
+    board.sel = -1; board.target = -1; board.state = "play";
+    renderPieces(); setCap(defaultCap(), "");
+  }
+  const sqName = i => FILES[i % 8] + (8 - Math.floor(i / 8));
+  const defaultCap = () => `white to move · mate in 1 · ${board.idx + 1}/${PUZZLES.length}`;
+  function setCap(html, cls){ cap.innerHTML = html; cap.className = "cap" + (cls ? " " + cls : ""); }
+  function inBoard(x, y, pad = 0){ return x >= board.x - pad && x < board.x + BS + pad && y >= board.y - pad && y < board.y + BS + pad; }
+  function squareAt(x, y){ return inBoard(x, y) ? Math.floor((y - board.y) / SQ) * 8 + Math.floor((x - board.x) / SQ) : -1; }
+  function placeBoard(){
+    if (innerWidth <= 640){ board.x = Math.round((W - BS) / 2); board.y = 30; }
+    else { board.x = W - BS - 30; board.y = H - BS - 34; }
+    cap.style.left = (board.x - FR - 1) * S + "px"; cap.style.top = (board.y + BS + FR + 3) * S + "px";
+    cap.style.width = (BS + 2 * FR + 2) * S + "px";
+  }
+  function boardClick(sq){
+    if (board.state !== "play") return;
+    const p = board.pieces[sq];
+    if (p && p !== p.toLowerCase()){ board.sel = board.sel === sq ? -1 : sq; return; }
+    if (board.sel < 0){ setCap("pick a white piece first", ""); board.capT = 110; return; }
+    const pz = PUZZLES[board.idx];
+    if (pz.sol.includes(sqName(board.sel) + sqName(sq))){
+      board.pieces[sq] = board.pieces[board.sel]; board.pieces[board.sel] = null;
+      board.sel = -1; board.target = sq; board.state = "solved"; renderPieces();
+      const last = board.idx === PUZZLES.length - 1;
+      board.timer = last ? 620 : 330;
+      setCap(last ? `${pz.san} · that's all five. <a href="https://www.chess.com/member/vertica1l">play me on chess.com ↗</a>`
+                  : `${pz.san} · checkmate. the koi approve.`, "good");
+      const cx = board.x + BS / 2, cy = board.y + BS / 2;
+      addRipple(cx, cy, 30, 0.8); addRipple(cx, cy, 52, 0.6); addRipple(cx, cy, 78, 0.45);
+      for (let i = 0; i < 14; i++) food.push({x: board.x + rand(8, BS - 8), y: board.y + rand(8, BS - 8), life: 520});
+      try { localStorage.setItem("pondPuzzle", String((board.idx + 1) % PUZZLES.length)); } catch (e) {}
+    } else {
+      board.wrong = sq; board.wrongT = 26; board.shake = 16; board.sel = -1;
+      setCap("not mate. try again.", "bad"); board.capT = 110;
+    }
+  }
+  function tickBoard(dt){
+    if (board.shake > 0) board.shake -= dt;
+    if (board.wrongT > 0) board.wrongT -= dt;
+    if (board.capT > 0){ board.capT -= dt; if (board.capT <= 0 && board.state === "play") setCap(defaultCap(), ""); }
+    if (board.state === "solved"){
+      board.timer -= dt;
+      if (board.timer <= 0){ food = food.filter(p => !inBoard(p.x, p.y, 4)); loadPuzzle((board.idx + 1) % PUZZLES.length); addRipple(board.x + BS / 2, board.y + BS / 2, 40, 0.4); }
+    }
+  }
+  function drawBoard(){
+    const ox = board.shake > 0 ? Math.round(Math.sin(board.shake * 1.7) * 1.6) : 0, x = board.x + ox, y = board.y;
+    const sqRect = (i, style) => { ctx.fillStyle = style; ctx.fillRect(x + (i % 8) * SQ, y + Math.floor(i / 8) * SQ, SQ, SQ); };
+    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(x - FR + 1, y - FR + 2, BS + 2 * FR + 2, BS + 2 * FR + 2);
+    ctx.globalAlpha = 0.93;
+    ctx.drawImage(boardTex, x - FR - 1, y - FR - 1);
+    if (board.state === "play" && board.hsq >= 0) sqRect(board.hsq, "rgba(255,255,255,.13)");
+    if (board.wrongT > 0) sqRect(board.wrong, `rgba(235,90,70,${0.5 * board.wrongT / 26})`);
+    if (board.state === "solved") sqRect(board.target, "rgba(242,200,121,.45)");
+    ctx.drawImage(pieceTex, x - 1, y - 1);
+    ctx.globalAlpha = 1;
+    if (board.sel >= 0){
+      const sx = x + (board.sel % 8) * SQ, sy = y + Math.floor(board.sel / 8) * SQ;
+      ctx.fillStyle = "#f2c879";
+      ctx.fillRect(sx, sy, SQ, 1); ctx.fillRect(sx, sy + SQ - 1, SQ, 1); ctx.fillRect(sx, sy, 1, SQ); ctx.fillRect(sx + SQ - 1, sy, 1, SQ);
+    }
+    ctx.fillStyle = "rgba(12,43,39,.16)"; ctx.fillRect(x - FR - 1, y - FR - 1, BS + 2 * FR + 2, BS + 2 * FR + 2);   // water tint
+  }
+
+  // ---------- food, ripples ----------
+  let food = [], ripples = [];
+  function addRipple(x, y, max = 22, a = 0.55){ ripples.push({x, y, r: 1, max, a}); }
+
+  // ---------- input ----------
+  const mouse = {x: -999, y: -999, px: -999, py: -999, speed: 0, in: false};
+  addEventListener("pointermove", e => {
+    mouse.x = e.clientX / S; mouse.y = e.clientY / S; mouse.in = true;
+    board.hsq = e.target === screen ? squareAt(mouse.x, mouse.y) : -1; board.hover = inBoard(mouse.x, mouse.y, 8);
+    screen.style.cursor = board.hsq >= 0 && board.state === "play" ? "pointer" : "crosshair";
+    hoverToad(e.clientX, e.clientY);
+  });
+  addEventListener("pointerleave", () => { mouse.in = false; mouse.x = mouse.y = -999; board.hover = false; board.hsq = -1; });
+  screen.addEventListener("pointerdown", e => {
+    const x = e.clientX / S, y = e.clientY / S;
+    const sq = squareAt(x, y);
+    if (sq >= 0){ board.hsq = sq; boardClick(sq); return; }
+    addRipple(x, y, 26, 0.7);
+    for (let i = 0; i < 3; i++) food.push({x: x + rand(-3, 3), y: y + rand(-3, 3), life: 900});
+  });
+  addEventListener("resize", () => { resize(); placeBoard(); populate(); makePads(); placeToad(); });
+
+  const card = document.getElementById("card"), toggleBtn = document.getElementById("toggle");
+  function toggleCard(){ card.classList.toggle("hidden"); toggleBtn.textContent = card.classList.contains("hidden") ? "show card" : "hide card"; }
+  toggleBtn.addEventListener("click", toggleCard);
+  addEventListener("keydown", e => { if ((e.key === "h" || e.key === "H") && !e.metaKey && !e.ctrlKey) toggleCard(); });
+
+  // ---------- card tabs (#about, #resume, #contact) ----------
+  const VIEWS = ["about", "resume", "contact"];
+  function showView(){
+    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "about";
+    VIEWS.forEach(n => document.getElementById("v-" + n).classList.toggle("on", n === v));
+    document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+    if (card.classList.contains("hidden") && location.hash) toggleCard();
+    card.scrollTop = 0;
+  }
+  addEventListener("hashchange", showView); showView();
+  document.getElementById("copyMail").addEventListener("click", e => {
+    const b = e.currentTarget;
+    navigator.clipboard.writeText("mujtabashakeel662@gmail.com")
+      .then(() => { b.textContent = "copied"; }, () => { b.textContent = "select it"; })
+      .finally(() => setTimeout(() => { b.textContent = "copy"; }, 1600));
+  });
+
+  const tip = document.getElementById("tip");
+  function hoverToad(cx, cy){
+    const hx = toad.segs[0] ? toad.segs[0].x * S : -999, hy = toad.segs[0] ? toad.segs[0].y * S : -999;
+    const near = Math.hypot(cx - hx, cy - hy) < 18 * S;
+    tip.classList.toggle("on", near);
+    if (near){ tip.style.left = Math.min(innerWidth - 260, cx + 14) + "px"; tip.style.top = Math.max(10, cy - 70) + "px"; }
+  }
+
+  // ---------- simulation ----------
+  function angleDiff(a, b){ let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
+
+  function updateKoi(f){
+    const head = f.segs[0];
+    let vx = Math.cos(f.h), vy = Math.sin(f.h);
+
+    // wander
+    f.wt += (Math.random() - 0.5) * 0.04; f.wt *= 0.985;
+    vx += -Math.sin(f.h) * f.wt * 6; vy += Math.cos(f.h) * f.wt * 6;
+
+    // edges
+    const m = 34;
+    if (head.x < m) vx += (m - head.x) / m * 2.4;
+    if (head.x > W - m) vx -= (head.x - (W - m)) / m * 2.4;
+    if (head.y < m) vy += (m - head.y) / m * 2.4;
+    if (head.y > H - m) vy -= (head.y - (H - m)) / m * 2.4;
+
+    // separation
+    for (const o of koi){ if (o === f) continue;
+      const dx = head.x - o.segs[0].x, dy = head.y - o.segs[0].y, dd = Math.hypot(dx, dy);
+      if (dd < 14 && dd > 0.01){ vx += dx / dd * (14 - dd) / 14 * 0.9; vy += dy / dd * (14 - dd) / 14 * 0.9; }
+    }
+
+    // food
+    let target = 0.32 * f.size, best = null, bd = 150;
+    for (const p of food){ const dd = Math.hypot(p.x - head.x, p.y - head.y); if (dd < bd){ bd = dd; best = p; } }
+    if (best){
+      vx += (best.x - head.x) / bd * 2.2; vy += (best.y - head.y) / bd * 2.2; target = 0.62 * f.size;
+      if (bd < 3.5){ best.life = 0; addRipple(best.x, best.y, 9, 0.45); }
+    }
+
+    // the board: drift clear of it, clear out when someone is thinking, swarm it after a solve
+    {
+      const cx = board.x + BS / 2, cy = board.y + BS / 2, dx = head.x - cx, dy = head.y - cy, dd = Math.hypot(dx, dy) || 1;
+      if (board.state === "solved"){ if (!best){ vx -= dx / dd * 1.4; vy -= dy / dd * 1.4; target = Math.max(target, 0.55 * f.size); } }
+      else if (dd < BS * 0.9){
+        const k = (1 - dd / (BS * 0.9)) * (board.hover ? 3.4 : 0.9) + (board.hover ? 0.5 : 0);
+        vx += dx / dd * k; vy += dy / dd * k;
+        if (board.hover) target = Math.max(target, 0.6 * f.size);
+      }
+    }
+
+    // flee from fast cursor
+    if (mouse.in){
+      const dx = head.x - mouse.x, dy = head.y - mouse.y, dd = Math.hypot(dx, dy);
+      if (mouse.speed > 2.2 && dd < 48){ f.flee = 45; }
+      if (f.flee > 0 && dd > 0.01){ vx += dx / dd * 4; vy += dy / dd * 4; }
+    }
+    if (f.flee > 0){ f.flee--; target = 1.7 * f.size; }
+
+    const want = Math.atan2(vy, vx), maxTurn = f.flee > 0 ? 0.13 : 0.045;
+    f.h += Math.max(-maxTurn, Math.min(maxTurn, angleDiff(f.h, want)));
+    f.speed += (target - f.speed) * (f.flee > 0 ? 0.15 : 0.04);
+
+    // swim wiggle
+    f.phase += 0.12 + f.speed * 0.35;
+    const wig = Math.sin(f.phase) * 0.22;
+    head.x += Math.cos(f.h + wig) * f.speed;
+    head.y += Math.sin(f.h + wig) * f.speed;
+
+    // follow-the-leader spine
+    for (let i = 1; i < N_SEG; i++){
+      const a = f.segs[i - 1], b = f.segs[i];
+      const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1;
+      b.x = a.x + dx / dd * f.d; b.y = a.y + dy / dd * f.d;
+    }
+    f.fin += 0.08 + f.speed * 0.25;
+  }
+
+  function updateToad(){
+    // mostly still; shuffles to a new spot now and then
+    if (--toad.wait <= 0){
+      toad.tx = board.x - rand(10, 16);
+      toad.ty = board.y + rand(16, BS - 16);
+      toad.wait = rand(500, 1100);
+    }
+    const dx = toad.tx - toad.x, dy = toad.ty - toad.y, dd = Math.hypot(dx, dy);
+    if (dd > 0.5){
+      toad.h += Math.max(-0.02, Math.min(0.02, angleDiff(toad.h, Math.atan2(dy, dx))));
+      toad.x += Math.cos(toad.h) * 0.12; toad.y += Math.sin(toad.h) * 0.12;
+    }
+    toad.segs[0].x = toad.x; toad.segs[0].y = toad.y;
+    for (let i = 1; i < toad.segs.length; i++){
+      const a = toad.segs[i - 1], b = toad.segs[i], ex = b.x - a.x, ey = b.y - a.y, e = Math.hypot(ex, ey) || 1;
+      b.x = a.x + ex / e * 2.4; b.y = a.y + ey / e * 2.4;
+    }
+  }
+
+  // ---------- drawing ----------
+  const lights = Array.from({length: 6}, () => ({x: rand(0, 1), y: rand(0, 1), r: rand(0.18, 0.35), sx: rand(0.00004, 0.00012), sy: rand(0.00004, 0.00012), p: rand(0, TAU)}));
+
+  function drawWater(t){
+    ctx.fillStyle = "#0c2b27"; ctx.fillRect(0, 0, W, H);
+    for (const l of lights){
+      const x = (0.5 + 0.5 * Math.sin(t * l.sx * 60 + l.p)) * W, y = (0.5 + 0.5 * Math.cos(t * l.sy * 60 + l.p * 1.3)) * H;
+      const r = l.r * Math.max(W, H);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(70,140,115,0.16)"); g.addColorStop(1, "rgba(70,140,115,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    // vignette
+    const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,10,8,0.45)");
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+
+  function normalAt(segs, i){
+    const a = segs[Math.max(0, i - 1)], b = segs[Math.min(segs.length - 1, i + 1)];
+    const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
+    return {nx: -dy / d, ny: dx / d, tx: dx / d, ty: dy / d};
+  }
+
+  function drawToad(){
+    const s = toad.segs, widths = [4.6, 5.4, 5.0, 4.2, 3.4, 2.5, 1.7, 1.0];
+    ctx.globalAlpha = 0.85;
+    // pectoral fins
+    const n1 = normalAt(s, 1);
+    ctx.fillStyle = "#5a4a2e";
+    for (const side of [-1, 1]){
+      ctx.beginPath();
+      ctx.ellipse(s[1].x + n1.nx * side * 6, s[1].y + n1.ny * side * 6, 4.2, 2.2, Math.atan2(n1.ny, n1.nx), 0, TAU);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#6e5c3a";
+    for (let i = s.length - 1; i >= 0; i--){ ctx.beginPath(); ctx.arc(s[i].x, s[i].y, widths[i], 0, TAU); ctx.fill(); }
+    for (const b of toad.blot){
+      const n = normalAt(s, b.i), w = widths[b.i];
+      ctx.fillStyle = b.dark ? "#4a3c24" : "#8c7a52";
+      ctx.beginPath(); ctx.arc(s[b.i].x + n.nx * b.off * w, s[b.i].y + n.ny * b.off * w, b.r, 0, TAU); ctx.fill();
+    }
+    // eyes on top of the wide head
+    const n0 = normalAt(s, 0);
+    ctx.fillStyle = "#d6c27a";
+    for (const side of [-1, 1]){ ctx.fillRect(Math.round(s[0].x + n0.nx * side * 2.2 + n0.tx), Math.round(s[0].y + n0.ny * side * 2.2 + n0.ty), 1, 1); }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawKoiShape(f, ox, oy, shadow){
+    const s = f.segs;
+    // tail fin
+    const tail = s[N_SEG - 1], pre = s[N_SEG - 3], nt = normalAt(s, N_SEG - 2);
+    const tdx = tail.x - pre.x, tdy = tail.y - pre.y, td = Math.hypot(tdx, tdy) || 1;
+    const flap = Math.sin(f.phase - 1.2) * 1.6;
+    const fl = 5.2 * f.size;
+    ctx.fillStyle = shadow ? "rgba(0,0,0,.22)" : hexA(f.v.base, 0.82);
+    ctx.beginPath();
+    ctx.moveTo(pre.x + ox, pre.y + oy);
+    ctx.lineTo(tail.x + tdx / td * fl + nt.nx * (3.6 * f.size + flap) + ox, tail.y + tdy / td * fl + nt.ny * (3.6 * f.size + flap) + oy);
+    ctx.lineTo(tail.x + tdx / td * fl * 0.55 + ox, tail.y + tdy / td * fl * 0.55 + oy);
+    ctx.lineTo(tail.x + tdx / td * fl - nt.nx * (3.6 * f.size - flap) + ox, tail.y + tdy / td * fl - nt.ny * (3.6 * f.size - flap) + oy);
+    ctx.closePath(); ctx.fill();
+
+    // pectoral fins
+    const n2 = normalAt(s, 3), flick = Math.sin(f.fin) * 0.5;
+    ctx.fillStyle = shadow ? "rgba(0,0,0,.22)" : hexA(f.v.base, 0.75);
+    for (const side of [-1, 1]){
+      const bx = s[3].x + n2.nx * side * bodyWidth(3, f.size) * 0.8, by = s[3].y + n2.ny * side * bodyWidth(3, f.size) * 0.8;
+      const ang = Math.atan2(n2.ny * side, n2.nx * side) + (Math.PI / 3 + flick) * -side * 0.6;
+      ctx.beginPath(); ctx.ellipse(bx + Math.cos(ang) * 2 * f.size + ox, by + Math.sin(ang) * 2 * f.size + oy, 3 * f.size, 1.4 * f.size, ang, 0, TAU); ctx.fill();
+    }
+
+    // body
+    ctx.fillStyle = shadow ? "rgba(0,0,0,.25)" : f.v.base;
+    for (let i = N_SEG - 1; i >= 0; i--){ ctx.beginPath(); ctx.arc(s[i].x + ox, s[i].y + oy, bodyWidth(i, f.size), 0, TAU); ctx.fill(); }
+    if (shadow) return;
+
+    // patches, clipped to the body
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < N_SEG; i++){ ctx.moveTo(s[i].x + bodyWidth(i, f.size), s[i].y); ctx.arc(s[i].x, s[i].y, bodyWidth(i, f.size), 0, TAU); }
+    ctx.clip();
+    for (const p of f.patches){
+      const n = normalAt(s, p.i), w = bodyWidth(p.i, f.size);
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(s[p.i].x + n.nx * p.off * w, s[p.i].y + n.ny * p.off * w, p.r, 0, TAU); ctx.fill();
+      // stretch patch along the body a little
+      const q = Math.min(N_SEG - 1, p.i + 1);
+      ctx.beginPath(); ctx.arc(s[q].x + n.nx * p.off * w, s[q].y + n.ny * p.off * w, p.r * 0.85, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+
+    // eyes
+    const n0 = normalAt(s, 1);
+    ctx.fillStyle = "#101010";
+    for (const side of [-1, 1]){
+      ctx.fillRect(Math.round(s[0].x + n0.nx * side * bodyWidth(0, f.size) * 0.62 - n0.tx * 0.4), Math.round(s[0].y + n0.ny * side * bodyWidth(0, f.size) * 0.62 - n0.ty * 0.4), 1, 1);
+    }
+  }
+
+  function hexA(hex, a){
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  function drawPad(p, t){
+    const bob = Math.sin(t * 0.0006 + p.ph) * 0.04;
+    const rot = p.rot + bob, g = 0.06 + p.tone;
+    // shadow
+    ctx.fillStyle = "rgba(0,0,0,.22)";
+    ctx.beginPath(); ctx.moveTo(p.x + 2, p.y + 3); ctx.arc(p.x + 2, p.y + 3, p.r, rot + p.notch, rot + TAU - p.notch); ctx.closePath(); ctx.fill();
+    // leaf
+    ctx.fillStyle = `hsl(128, 38%, ${26 + g * 40}%)`;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.r, rot + p.notch, rot + TAU - p.notch); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = `hsl(122, 34%, ${33 + g * 40}%)`;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.r * 0.72, rot + p.notch + 0.05, rot + TAU - p.notch - 0.05); ctx.closePath(); ctx.fill();
+    // veins
+    ctx.strokeStyle = `hsla(120, 30%, ${20 + g * 40}%, .7)`; ctx.lineWidth = 0.6;
+    for (let k = 1; k < 7; k++){
+      const a = rot + p.notch + (TAU - 2 * p.notch) * k / 7;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(a) * p.r * 0.92, p.y + Math.sin(a) * p.r * 0.92); ctx.stroke();
+    }
+    if (p.flower){
+      const fx = p.x + Math.cos(rot + Math.PI) * p.r * 0.35, fy = p.y + Math.sin(rot + Math.PI) * p.r * 0.35;
+      for (let k = 0; k < 8; k++){
+        const a = k / 8 * TAU + t * 0.00005;
+        ctx.fillStyle = k % 2 ? "#f4b8cb" : "#ec95b1";
+        ctx.beginPath(); ctx.ellipse(fx + Math.cos(a) * 2.6, fy + Math.sin(a) * 2.6, 3, 1.5, a, 0, TAU); ctx.fill();
+      }
+      ctx.fillStyle = "#f7d36b"; ctx.beginPath(); ctx.arc(fx, fy, 1.4, 0, TAU); ctx.fill();
+    }
+  }
+
+  // ---------- loop ----------
+  let last = performance.now(), dropTimer = 0;
+  function frame(t){
+    const dt = Math.min(2, (t - last) / 16.67); last = t;
+
+    // mouse speed in low-res px per frame
+    if (mouse.px > -900){ const sp = Math.hypot(mouse.x - mouse.px, mouse.y - mouse.py); mouse.speed = mouse.speed * 0.7 + sp * 0.3; }
+    mouse.px = mouse.x; mouse.py = mouse.y;
+
+    const steps = dt > 1.5 ? 2 : 1;
+    for (let k = 0; k < steps; k++){ for (const f of koi) updateKoi(f); updateToad(); }
+    tickBoard(dt);
+
+    for (const p of food){ p.life -= dt; p.x += Math.sin(t * 0.001 + p.y) * 0.01; }
+    food = food.filter(p => p.life > 0);
+    for (const r of ripples){ r.r += 0.35 * dt; }
+    ripples = ripples.filter(r => r.r < r.max);
+    for (const p of pads){ p.x += p.vx * dt; p.y += p.vy * dt;
+      if (inBoard(p.x, p.y, p.r + 6)){ p.x -= p.vx * dt * 2; p.y -= p.vy * dt * 2; p.vx *= -1; p.vy *= -1; }
+      if (p.x < -p.r) p.x = W + p.r; if (p.x > W + p.r) p.x = -p.r; if (p.y < -p.r) p.y = H + p.r; if (p.y > H + p.r) p.y = -p.r; }
+
+    // the odd raindrop
+    dropTimer -= dt;
+    if (dropTimer <= 0){ addRipple(rand(0, W), rand(0, H), rand(10, 18), 0.35); dropTimer = rand(90, 260); }
+
+    drawWater(t);
+    drawBoard();
+    drawToad();
+    for (const f of koi) drawKoiShape(f, 3, 5, true);
+    for (const f of koi) drawKoiShape(f, 0, 0, false);
+    for (const p of food){ ctx.fillStyle = "#d9b27a"; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+    for (const r of ripples){
+      const a = r.a * (1 - r.r / r.max);
+      ctx.strokeStyle = `rgba(200,240,225,${a})`; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
+      if (r.r > 4){ ctx.strokeStyle = `rgba(200,240,225,${a * 0.5})`; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * 0.6, 0, TAU); ctx.stroke(); }
+    }
+    for (const p of pads) drawPad(p, t);
+
+    sctx.drawImage(buf, 0, 0, W, H, 0, 0, W * S, H * S);
+    requestAnimationFrame(frame);
+  }
+
+  buildBoardTex(); placeBoard(); loadPuzzle(board.idx);
+  populate(); makePads(); placeToad();
+  requestAnimationFrame(frame);
+
+  // live Chess.com rating (falls back to the number in the page if the request is blocked)
+  fetch("https://api.chess.com/pub/player/vertica1l/stats")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(s => {
+      const r = s.chess_rapid;
+      if (r && r.last && r.last.rating)
+        document.getElementById("elo").textContent = `rapid ${r.last.rating} · peak ${Math.max(r.last.rating, (r.best && r.best.rating) || 0)}`;
+    })
+    .catch(() => {});
+})();
+</script>
+</body>
+</html>
