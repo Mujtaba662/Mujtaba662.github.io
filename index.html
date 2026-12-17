@@ -74,6 +74,7 @@
   .cap.bad{color:#f08a7a}
   .cap a{pointer-events:auto;color:#f2c879;border-bottom:1px solid rgba(242,200,121,.5)}
   .now a{color:var(--ink);border-bottom:1px solid var(--line);transition:border-color .2s}
+  .rx .d a{color:var(--ink);border-bottom:1px solid var(--line)}
   .now a:hover{border-color:var(--accent)}
   .elo{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint);white-space:nowrap}
 
@@ -129,6 +130,11 @@
   <section class="view on" id="v-about">
   <h2>Projects</h2>
   <ul>
+    <li><a class="proj" href="https://mujtaba662.github.io/ekg-reader/web/">
+      <div class="t">EKG photo reader <span class="arr">↗</span></div>
+      <div class="d">Snap a photo of a paper EKG and an image model reads it in your browser. Fine-tuning on real phone photos took accuracy on them from 0.82 to 0.92 AUC.</div>
+      <div class="k">pytorch · onnx · computer vision</div>
+    </a></li>
     <li><a class="proj" href="https://github.com/Mujtaba662/tda-crashes">
       <div class="t">Can topology see market crashes coming? <span class="arr">↗</span></div>
       <div class="d">Replicated a persistent homology crash signal on 34 years of index data. It caught 2000 and 2008 but missed every crash since.</div>
@@ -177,6 +183,8 @@
       <div class="d">Validating qPCR primers for oyster toadfish (<i>Opsanus tau</i>) to study how human-made noise changes dopamine receptor expression in the auditory system. R analysis of primer efficiency and dilution curves. First-author poster at Science Day 2026.</div></div>
 
     <h2>Projects</h2>
+    <div class="rx"><div class="t">EKG photo reader <span>2026</span></div>
+      <div class="d">EfficientNet trained on 21.8K cardiologist-labeled EKGs on a local AMD GPU, then fine-tuned on 9.6K real phone photos and scans: real-photo AUC 0.82 to 0.92 across 6 findings. Runs on-device in the browser with ONNX. <a href="https://mujtaba662.github.io/ekg-reader/web/">Demo</a> · <a href="https://github.com/Mujtaba662/ekg-reader">Code</a></div></div>
     <div class="rx"><div class="t">TDA of market crashes <span>2026</span></div>
       <div class="d">Persistent homology on 34 years of index returns. Flagged 2000 and 2008 at 2.8x and 6.0x baseline, missed every sudden shock since. R² vs volatility = 0.15.</div></div>
     <div class="rx"><div class="t">Patient medical records system <span>2026</span></div>
@@ -187,8 +195,8 @@
       <div class="d">R pipeline that cleans, normalizes, and plots raw qPCR output.</div></div>
 
     <h2>Skills</h2>
-    <p class="skills"><b>Languages</b> Python, Java, C++, R<br>
-    <b>Tools</b> Git, pandas, NumPy, statsmodels, scikit-learn, Plotly, ripser, MongoDB<br>
+    <p class="skills"><b>Languages</b> Python, Java, C++, R, JavaScript<br>
+    <b>Tools</b> Git, PyTorch, ONNX, pandas, NumPy, statsmodels, scikit-learn, Plotly, ripser, MongoDB<br>
     <b>Lab</b> qPCR, PCR, gel electrophoresis, 16S rRNA amplicon sequencing</p>
 
     <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Download résumé (PDF) ↓</a>
